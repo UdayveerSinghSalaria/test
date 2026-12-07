@@ -180,6 +180,57 @@ async function run() {
         assert.strictEqual(doc.querySelector('a[href="product/consequence.html"]') !== null, true);
     });
 
+    /* ---------- hero CTA buttons ---------- */
+    ok('hero CTA buttons exist and reuse card button styles', () => {
+        const heroAdd = doc.querySelector('.hero-cta [data-add]');
+        const heroBuy = doc.querySelector('.hero-cta [data-buy]');
+        assert.ok(heroAdd, 'hero add button missing');
+        assert.ok(heroBuy, 'hero buy button missing');
+        assert.ok(heroAdd.classList.contains('product-add'), 'expected .product-add style');
+        assert.ok(heroBuy.classList.contains('product-cta'), 'expected .product-cta style');
+        assert.ok(doc.querySelector('.hero-cta').classList.contains('hero-anim'), 'expected .hero-anim entrance');
+        // default hero product = The Consequences (first carousel card is active)
+        assert.strictEqual(heroAdd.getAttribute('data-add'), 'consequence');
+        assert.strictEqual(heroBuy.getAttribute('data-buy'), 'consequence');
+    });
+
+    ok('hero ADD TO CART adds the selected product (₹1,499)', () => {
+        win.PB_CART.clear();
+        doc.querySelector('.hero-cta [data-add]').click();
+        const lines = win.PB_CART.get().lines;
+        assert.strictEqual(lines.length, 1);
+        assert.strictEqual(lines[0].id, 'consequence');
+        assert.strictEqual(win.PB_CART.price().total, 1499);
+    });
+
+    ok('hero BUY NOW adds if missing, never duplicates, starts checkout', () => {
+        win.PB_CART.clear();
+        let started = 0;
+        const realStart = win.PB_CHECKOUT.start;
+        win.PB_CHECKOUT.start = function () { started++; };
+        try {
+            doc.querySelector('.hero-cta [data-buy]').click();
+            assert.strictEqual(started, 1, 'checkout not started');
+            const lines1 = win.PB_CART.get().lines;
+            assert.strictEqual(lines1.length, 1);
+            assert.strictEqual(lines1[0].id, 'consequence');
+            // second click must not duplicate the line
+            doc.querySelector('.hero-cta [data-buy]').click();
+            assert.strictEqual(started, 2);
+            assert.strictEqual(win.PB_CART.get().lines.length, 1);
+        } finally {
+            win.PB_CHECKOUT.start = realStart;
+            win.PB_CART.clear();
+        }
+    });
+
+    ok('carousel switch retargets hero CTA buttons', () => {
+        // second card = The Choice (theme gray); swapContentBlocks runs synchronously
+        doc.querySelectorAll('.card')[1].click();
+        assert.strictEqual(doc.querySelector('.hero-cta [data-add]').getAttribute('data-add'), 'choice');
+        assert.strictEqual(doc.querySelector('.hero-cta [data-buy]').getAttribute('data-buy'), 'choice');
+    });
+
     win.close();
 
     /* ================= PRODUCT PAGE ================= */

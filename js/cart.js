@@ -314,6 +314,28 @@
                 open();
             });
         });
+
+        /* Buy-now buttons: [data-buy="productId"] — add if missing, then checkout.
+           Same __pbBound guard pattern as [data-add]; never double-binds. */
+        document.querySelectorAll('[data-buy]').forEach(function (btn) {
+            if (btn.__pbBound) return;
+            btn.__pbBound = true;
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-buy');
+                var product = CATALOG.getProduct(id);
+                if (!product) {
+                    toast('Could not add that to your box.');
+                    return;
+                }
+                var inCart = cart.lines.some(function (l) { return l.id === id && !l.subscription; });
+                if (!inCart) add(id, 1, false);
+                if (typeof window.PB_CHECKOUT === 'undefined') {
+                    toast('Checkout is not available right now.');
+                    return;
+                }
+                window.PB_CHECKOUT.start();
+            });
+        });
     }
 
     function flashBtn(btn, label) {

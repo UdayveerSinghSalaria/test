@@ -3,12 +3,14 @@
     "test": "node tests/pricing.test.js && node tests/api.test.js && node tests/dom.test.js",
     "test:pricing": "node tests/pricing.test.js",
     "test:api": "node tests/api.test.js",
-    "test:dom": "node tests/dom.test.js"
+    "test:dom": "node tests/dom.test.js",
+    "test:layout": "node tests/layout.check.js"
   },
   "dependencies": {
     "pdf-parse": "^2.4.5"
   },
   "devDependencies": {
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.0.1",
+    "playwright": "^1.65.2"
   }
 }

@@ -173,6 +173,14 @@
             document.querySelectorAll('.product-flavors').forEach(el => {
                 el.style.display = el.dataset.flavors === productType ? 'block' : 'none';
             });
+
+            // Keep hero CTA buttons targeted at the selected hero product
+            document.querySelectorAll('.hero-cta [data-add]').forEach(el => {
+                el.setAttribute('data-add', productType);
+            });
+            document.querySelectorAll('.hero-cta [data-buy]').forEach(el => {
+                el.setAttribute('data-buy', productType);
+            });
         }
 
         // ================================

@@ -627,7 +627,7 @@
     justify-content: space-between;
     gap: 1.5rem;
     max-width: 900px;
-    margin: 0 auto;
+    margin: 2.5rem auto 0;
     padding: 1.75rem 2.25rem;
     border: 1px dashed rgba(163, 28, 27, 0.45);
     border-radius: 16px;
@@ -1445,5 +1445,69 @@ a.logo {
     .pb-item-img {
         width: 60px;
         height: 60px;
+    }
+}
+
+/* ---------------------------------------------
+   HERO CTA BUTTONS (homepage)
+   Reuses .product-add / .product-cta from the
+   product cards — only the row layout is new.
+--------------------------------------------- */
+.hero-cta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.hero-cta .product-add,
+.hero-cta .product-cta {
+    min-height: 44px; /* comfortable touch target on mobile */
+}
+
+/* .product-cta was written for <a> elements (transparent by default);
+   a <button> needs the UA background explicitly cleared */
+.hero-cta .product-cta {
+    background: transparent;
+    cursor: pointer;
+}
+
+/* ---------------------------------------------
+   FIX: hero content must clear the fixed navbar
+   (.header is position:fixed; desktop height is
+   ~7rem incl. the cart button). Desktop .hero
+   padding was 6rem and .hero-content was a hard
+   100vh, which overflowed upward under the
+   header. Tablet/mobile values below restore the
+   exact originals from styles.css — no change
+   there beyond what is restated.
+--------------------------------------------- */
+.hero {
+    padding-top: 8.5rem;
+}
+
+.hero-content {
+    height: auto;
+    min-height: calc(100vh - 8.5rem);
+}
+
+@media (max-width: 1200px) {
+    .hero {
+        padding-top: 6rem;
+    }
+
+    .hero-content {
+        min-height: 100vh;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        padding-top: 5.5rem;
+    }
+
+    .hero-content {
+        min-height: auto;
     }
 }
