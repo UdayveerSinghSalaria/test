@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandorah Box | Hope Under the Barbell</title>
+    <meta name="description" content="Two pre-workout formulas born from choice and consequence. Pandorah Box � where hope meets the barbell.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/ecommerce.css">
+</head>
+
+<body class="loading">
+
+    <!-- ======== LOADING SCREEN ======== -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5" />
+                <path d="M8 12H16M12 8V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Pandorah Box</span>
+        </div>
+        <div class="loading-bar-container">
+            <div class="loading-bar">
+                <div class="loading-bar-fill" id="loading-bar-fill"></div>
+            </div>
+            <span class="loading-percent" id="loading-percent">0%</span>
+        </div>
+    </div>
+
+    <!-- ======== PARTICLES ======== -->
+    <div id="particles-container"></div>
+
+    <!-- ======== GEOMETRIC SHAPES ======== -->
+    <div class="geo-shapes">
+        <div class="hexagon h1"></div>
+        <div class="hexagon h2"></div>
+        <div class="hexagon h3"></div>
+        <div class="hexagon h4"></div>
+        <div class="diamond d1"></div>
+        <div class="diamond d2"></div>
+        <div class="diamond d3"></div>
+        <div class="diamond d4"></div>
+        <div class="diamond d5"></div>
+        <div class="line-accent l1"></div>
+        <div class="line-accent l2"></div>
+        <div class="line-accent l3"></div>
+    </div>
+
+    <!-- ======== MOBILE MENU ======== -->
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="#home" class="mobile-nav-item active">Home</a>
+        <a href="#story" class="mobile-nav-item">Story</a>
+        <a href="#ingredients" class="mobile-nav-item">Ingredients</a>
+        <a href="#taste" class="mobile-nav-item">Taste</a>
+        <a href="#eco" class="mobile-nav-item">Eco</a>
+    </div>
+
+    <!-- ======== HEADER ======== -->
+    <header class="header" id="site-header">
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5" />
+                <path d="M8 12H16M12 8V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Pandorah Box</span>
+        </div>
+        <nav class="nav">
+            <a href="#home" class="nav-item active">Home</a>
+            <a href="#story" class="nav-item">Story</a>
+            <a href="#ingredients" class="nav-item">Ingredients</a>
+            <a href="#taste" class="nav-item">Taste</a>
+            <a href="#eco" class="nav-item">Eco</a>
+        </nav>
+        <button class="contact-btn">Contact Us</button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <!-- ======== HERO ======== -->
+    <main class="hero" id="home">
+        <div class="hero-content">
+            <!-- Left Column -->
+            <div class="hero-left">
+                <h1 class="main-title hero-anim">
+                    <span class="outline">Open</span><br>
+                    The Box
+                </h1>
+                <p class="description hero-anim">
+                    She released chaos. What remained was hope.<br>
+                    Two formulas born from one choice.
+                </p>
+            </div>
+
+            <!-- Center Products - Product Images -->
+            <div class="hero-center">
+                <img id="product-model-1" class="hero-product-img active" src="theConsequences_hero.png"
+                    alt="The Consequence - Pandorah Box Pre-Workout">
+                <img id="product-model-2" class="hero-product-img" src="theChoice_hero.png"
+                    alt="The Choice - Pandorah Box Pre-Workout">
+            </div>
+
+            <!-- Right Column -->
+            <div class="hero-right">
+                <div class="product-carousel hero-anim">
+                    <div class="carousel-cards">
+                        <div class="card active" data-product="1" data-theme="wine">
+                            <img src="theConsequences_thumbnail.png" alt="The Consequence">
+                            <div class="card-info">
+                                <span>The Consequence</span>
+                            </div>
+                        </div>
+                        <div class="card" data-product="2" data-theme="gray">
+                            <img src="theChoice_thumbnail.png" alt="The Choice">
+                            <div class="card-info">
+                                <span>The Choice</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h2 class="side-title hero-anim">
+                    <span class="outline">Hope Under</span><br>
+                    The Barbell
+                </h2>
+            </div>
+
+            <!-- Scroll Indicator -->
+            <div class="scroll-indicator" id="scroll-indicator">
+                <span>Scroll</span>
+                <div class="scroll-line">
+                    <div class="scroll-dot"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======== STORY SECTION ======== -->
+    <section id="story" class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">THE PANDORAH PRINCIPLE</span>
+            <h2 class="section-heading anim-item">EVERY CHOICE HAS<br>CONSEQUENCES.</h2>
+            <div class="story-grid anim-item">
+                <div class="story-card anim-item">
+                    <span class="story-card-number">01</span>
+                    <h3 class="story-card-title">EVERYTHING HAS A PRICE.</h3>
+                    <p class="story-card-desc">The box offers no shortcuts. Only a choice: remain who you are, or challenge who you could become.</p>
+                </div>
+                <div class="story-card anim-item">
+                    <span class="story-card-number">02</span>
+                    <h3 class="story-card-title">POWER ISN'T GIVEN. IT'S EARNED.</h3>
+                    <p class="story-card-desc">Opening the box is the beginning. Discipline, sacrifice, and consistency determine what comes next.</p>
+                </div>
+            </div>
+            <p class="story-closing anim-item">The consequence is not punishment.</p>
+            <p class="story-closing-final anim-item">IT IS WHO YOU BECOME.</p>
+        </div>
+    </section>
+
+    <!-- ======== PRODUCTS SECTION ======== -->
+    <section id="products" class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">The Boxes</span>
+            <h2 class="section-heading anim-item">Two moments. <em>One decision.</em></h2>
+            <p class="section-desc anim-item">The first asks whether you will open the box. The second asks whether you are ready to face what follows.</p>
+            <div class="products-grid">
+                <div class="product-card-full anim-item">
+                    <div class="product-card-image">
+                        <img src="theChoice_hero.png" alt="The Choice pre-workout">
+                    </div>
+                    <div class="product-card-content">
+                        <span class="product-chapter">CHAPTER I</span>
+                        <span class="product-label">THE CHOICE</span>
+                        <h3 class="product-headline">The moment before.</h3>
+                        <p class="product-desc">You are standing in front of the box. You know what is inside. You still reach for the lid.</p>
+                        <div class="product-meta-row">
+                            <span>30 SERVINGS</span>
+                            <span>360 G</span>
+                            <span>12 G / SERVING</span>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="product-price">₹799</span>
+                            <span class="product-price-note">Incl. taxes · Free shipping</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="product-add" type="button" data-add="choice">Add to Cart</button>
+                            <a href="product/choice.html" class="product-cta">View &amp; Buy &nearr;</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="product-card-full anim-item">
+                    <div class="product-card-image">
+                        <img src="theConsequences_hero.png" alt="The Consequences pre-workout">
+                    </div>
+                    <div class="product-card-content">
+                        <span class="product-chapter">CHAPTER II</span>
+                        <span class="product-label">THE CONSEQUENCES</span>
+                        <h3 class="product-headline">You opened it. Now face it.</h3>
+                        <p class="product-desc">The choice is already made. The box is open. What follows is yours to earn.</p>
+                        <div class="product-meta-row">
+                            <span>30 SERVINGS</span>
+                            <span>600 G</span>
+                            <span>20 G / SERVING</span>
+                        </div>
+                        <div class="product-price-row">
+                            <span class="product-price">₹1,499</span>
+                            <span class="product-price-note">Incl. taxes · Free shipping</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="product-add" type="button" data-add="consequence">Add to Cart</button>
+                            <a href="product/consequence.html" class="product-cta">View &amp; Buy &nearr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bundle-strip anim-item">
+                <div>
+                    <span class="bundle-label">The Complete Box</span>
+                    <p>Both chapters, one decision. <strong>₹2,199</strong> <s>₹2,298</s> — the bundle discount applies automatically when both boxes are in your cart.</p>
+                </div>
+                <button class="bundle-add" type="button" data-bundle>Add both — save ₹99</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== INGREDIENTS SECTION ======== -->
+    <section id="ingredients" class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">The Alchemy</span>
+            <h2 class="section-heading anim-item">Forged In<br>Chaos</h2>
+            
+            <!-- The Consequences Ingredients (Stronger) -->
+            <div class="product-ingredients" data-ingredients="consequence">
+                <p class="section-desc anim-item">Born from Pandorah's chaos, The Consequences is precision-dosed for those who chose to face the consequences. Maximum potency. No compromise.</p>
+                <div class="ingredients-grid">
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 3" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Citrulline</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="7200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Extreme blood flow. Skin-splitting pumps that prove you showed up.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Beta-Alanine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="6000">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Buffer the pain. Push beyond failure. Feel the tingle — transformation in progress.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Natural Caffeine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">200mg of clean, natural caffeine from coffee bean. Sustained energy without the crash.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Tyrosine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="1200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Sharpens focus. Supports neurotransmitter production for mental clarity under load.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Creatine Monohydrate</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="1200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Proven strength and power output. Fuels ATP regeneration for heavier lifts.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 3" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Choline Bitartrate</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="800">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Supports acetylcholine synthesis. Mind-muscle connection dialed in.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Taurine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="400">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Cellular hydration and endurance. Fight fatigue. Go longer when others quit.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Bitter Orange Extract</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="400">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Citrus aurantium (25% extract). Thermogenic drive. Metabolic fire.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Theanine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Smooths the stimulant curve. Calm focus. No jitters.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B1</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="2.3">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Thiamine mononitrate. Energy metabolism. Converts fuel to force.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B3</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="23">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Niacin. Vasodilation. Blood flow you can see.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B6</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="3.9">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Pyridoxine HCl. Neurotransmitter synthesis. Focus under fire.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B9</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="300">0</span>mcg</span>
+                        </div>
+                        <p class="ingredient-desc">Folate. DNA synthesis. Cellular repair and recovery.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B12</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="2.2">0</span>mcg</span>
+                        </div>
+                        <p class="ingredient-desc">Cyanocobalamin. Red blood cell formation. Oxygen delivery.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin C</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="80">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Liposomal Vitamin C. Antioxidant shield. Immune support under stress.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Black Pepper Extract</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="5">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Piper nigrum (95% piperine). Bioavailability enhancer. Absorbs it all.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Choice Ingredients -->
+            <div class="product-ingredients" data-ingredients="choice" style="display: none;">
+                <p class="section-desc anim-item">Born from Pandorah's chaos, The Choice is precision-dosed for those who chose to make the choice. Balanced power. Clean energy.</p>
+                <div class="ingredients-grid">
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 8v4l3 3" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Citrulline</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="3500">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Solid blood flow. Pumps that keep you coming back for more.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Beta-Alanine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="3000">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Buffer the burn. Push through. The tingle means it's working.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Arginine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="1500">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Support blood flow. Stack with Citrulline for sustained pumps.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Tyrosine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="800">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Sharpens focus. Supports neurotransmitter production for mental clarity.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Betaine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="650">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Methyl donor. Power output. Cellular hydration.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Choline Bitartrate</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="400">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Supports acetylcholine synthesis. Mind-muscle connection dialed in.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Taurine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Cellular hydration and endurance. Stay in the fight longer.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2" /><circle cx="18" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><circle cx="18" cy="18" r="2" /><line x1="6" y1="8" x2="6" y2="16" /><line x1="18" y1="8" x2="18" y2="16" /><line x1="8" y1="6" x2="16" y2="6" /><line x1="8" y1="18" x2="16" y2="18" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Ashwagandha Extract</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Adaptogenic balance. Cortisol control. Stay calm under pressure.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">L-Theanine</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="200">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Smooths the stimulant curve. Calm focus. No jitters.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin C</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="80">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Liposomal Vitamin C. Antioxidant shield. Immune support.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Black Pepper Extract</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="5">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Piper nigrum (95% piperine). Bioavailability enhancer. Absorbs it all.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B1</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="2.3">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Thiamine mononitrate. Energy metabolism. Converts fuel to force.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B3</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="23">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Niacin. Vasodilation. Blood flow you can see.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B6</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="3.1">0</span>mg</span>
+                        </div>
+                        <p class="ingredient-desc">Pyridoxine HCl. Neurotransmitter synthesis. Focus under fire.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B9</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="300">0</span>mcg</span>
+                        </div>
+                        <p class="ingredient-desc">Folate. DNA synthesis. Cellular repair and recovery.</p>
+                    </div>
+                    <div class="ingredient-card anim-item">
+                        <div class="ingredient-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1" /><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" /><line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" /></svg>
+                        </div>
+                        <div class="ingredient-header">
+                            <h3 class="ingredient-name">Vitamin B12</h3>
+                            <span class="ingredient-dose"><span class="counter" data-target="2.2">0</span>mcg</span>
+                        </div>
+                        <p class="ingredient-desc">Cyanocobalamin. Red blood cell formation. Oxygen delivery.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== TASTE SECTION ======== -->
+    <section id="taste" class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">The Flavors</span>
+            <h2 class="section-heading anim-item">Taste The<br>Consequence</h2>
+            
+            <!-- The Consequences Flavour -->
+            <div class="product-flavors" data-flavors="consequence">
+                <p class="section-desc anim-item">Zero artificial sweeteners. Zero chalky aftertaste. Just bold flavor you'll actually crave after opening the box.</p>
+                <div class="flavors-grid">
+                    <div class="flavor-card tamarind anim-item">
+                        <div class="flavor-meter-label"><span>Flavour</span><span>Tamarind</span></div>
+                        <h3 class="flavor-name">Tamarind</h3>
+                        <p class="flavor-desc">Bold, tangy tamarind with a sharp finish. The taste of consequence.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Choice Flavour -->
+            <div class="product-flavors" data-flavors="choice" style="display: none;">
+                <p class="section-desc anim-item">Clean formulas. Smooth taste. Flavour that keeps you coming back without the artificial aftertaste.</p>
+                <div class="flavors-grid">
+                    <div class="flavor-card tamarind anim-item">
+                        <div class="flavor-meter-label"><span>Flavour</span><span>Tamarind</span></div>
+                        <h3 class="flavor-name">Tamarind</h3>
+                        <p class="flavor-desc">Balanced tamarind with natural sweetness. The taste of choice.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== ECO SECTION ======== -->
+    <section id="eco" class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">Responsibility</span>
+            <h2 class="section-heading anim-item">With Power Comes<br>Consequence</h2>
+            <p class="section-desc anim-item">The consequence of power is responsibility. Every decision — from sourcing
+                to shipping — reflects our commitment.</p>
+            <div class="eco-grid">
+                <div class="eco-card anim-item">
+                    <div class="eco-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </div>
+                    <h3 class="eco-title">Clean Conscience</h3>
+                    <p class="eco-desc">Zero artificial dyes, fillers, or proprietary blends. Every ingredient is
+                        transparently dosed and third-party tested for purity.</p>
+                </div>
+                <div class="eco-card anim-item">
+                    <div class="eco-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="1 4 1 10 7 10" />
+                            <polyline points="23 20 23 14 17 14" />
+                            <path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15" />
+                        </svg>
+                    </div>
+                    <h3 class="eco-title">Responsible Packaging</h3>
+                    <p class="eco-desc">100% recyclable containers made from post-consumer materials. Refill pouches
+                        launching 2027 to eliminate single-use waste.</p>
+                </div>
+                <div class="eco-card anim-item">
+                    <div class="eco-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z" />
+                        </svg>
+                    </div>
+                    <h3 class="eco-title">Ethical Origins</h3>
+                    <p class="eco-desc">Ingredients sourced from certified sustainable farms. Fair trade partnerships
+                        across 12 countries ensuring quality and integrity.</p>
+                </div>
+                <div class="eco-card anim-item">
+                    <div class="eco-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                            <path d="M16 3.13a4 4 0 010 7.75" />
+                        </svg>
+                    </div>
+                    <h3 class="eco-title">Carbon Accountable</h3>
+                    <p class="eco-desc">Every order ships carbon-neutral. We offset 110% of our logistics footprint
+                        through verified reforestation and clean energy programs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== RITUAL SECTION ======== -->
+    <section id="ritual" class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">The Ritual</span>
+            <h2 class="section-heading anim-item">Don't train when<br>it's easy.</h2>
+            <p class="section-desc anim-item">Train because you decided who you want to become.</p>
+            <div class="ritual-grid">
+                <div class="ritual-step anim-item">
+                    <span class="ritual-number">01</span>
+                    <span class="ritual-label">OPEN</span>
+                    <p class="ritual-desc">Make the decision.</p>
+                </div>
+                <div class="ritual-step anim-item">
+                    <span class="ritual-number">02</span>
+                    <span class="ritual-label">LOAD</span>
+                    <p class="ritual-desc">Accept the weight.</p>
+                </div>
+                <div class="ritual-step anim-item">
+                    <span class="ritual-number">03</span>
+                    <span class="ritual-label">TRAIN</span>
+                    <p class="ritual-desc">Face the consequence.</p>
+                </div>
+                <div class="ritual-step anim-item">
+                    <span class="ritual-number">04</span>
+                    <span class="ritual-label">RETURN</span>
+                    <p class="ritual-desc">Do it again.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== FOOTER ======== -->
+    <footer class="site-footer">
+        <div class="footer-divider"></div>
+        <div class="footer-inner">
+            <span class="section-label anim-item">Pandorah Box</span>
+            <h2 class="footer-cta anim-item">What will you <em>choose?</em></h2>
+            <p class="footer-sub anim-item">There is always something left at the bottom.</p>
+            <p class="footer-hope anim-item">HOPE</p>
+            <div class="newsletter anim-item">
+                <input type="email" placeholder="Enter your email" aria-label="Email address">
+                <button type="button">Open The Box</button>
+            </div>
+            <div class="social-links anim-item">
+                <!-- Instagram -->
+                <a href="#" class="social-link" aria-label="Instagram">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" />
+                        <circle cx="12" cy="12" r="5" />
+                        <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none" />
+                    </svg>
+                </a>
+                <!-- X / Twitter -->
+                <a href="#" class="social-link" aria-label="X">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                    </svg>
+                </a>
+                <!-- TikTok -->
+                <a href="#" class="social-link" aria-label="TikTok">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.11V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.79a8.18 8.18 0 004.77 1.53V6.87a4.82 4.82 0 01-1-.18z" />
+                    </svg>
+                </a>
+                <!-- YouTube -->
+                <a href="#" class="social-link" aria-label="YouTube">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z" />
+                        <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" fill="currentColor"
+                            stroke="none" />
+                    </svg>
+                </a>
+            </div>
+            <div class="footer-bottom">
+                <span>HOPE UNDER THE BARBELL.</span>
+                <div class="footer-legal-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Terms</a>
+                    <a href="#">Refunds</a>
+                </div>
+                <p class="footer-credit">Designed & Developed by <a href="https://github.com/UdayveerSinghSalaria" target="_blank" rel="noopener noreferrer">Udayveer Singh</a></p>
+            </div>
+            <p class="footer-copyright">&copy; 2026 PANDORAH BOX. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <!-- ======== SCRIPTS ======== -->
+    <script src="js/script.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/pricing.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/checkout.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Consequences — Pandorah Box | Pre-Workout</title>
+    <meta name="description" content="The Consequences — Chapter II. 30 servings of precision-dosed pre-workout. ₹1,499. Free shipping across India.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/ecommerce.css">
+</head>
+
+<body data-base="../" data-product="consequence">
+
+    <!-- ======== MOBILE MENU ======== -->
+    <div class="mobile-menu" id="mobile-menu">
+        <a href="#home" class="mobile-nav-item">Home</a>
+        <a href="#story" class="mobile-nav-item">Story</a>
+        <a href="#ingredients" class="mobile-nav-item">Ingredients</a>
+        <a href="#taste" class="mobile-nav-item">Taste</a>
+        <a href="#eco" class="mobile-nav-item">Eco</a>
+    </div>
+
+    <!-- ======== HEADER ======== -->
+    <header class="header" id="site-header">
+        <a href="../index.html" class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5" />
+                <path d="M8 12H16M12 8V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Pandorah Box</span>
+        </a>
+        <nav class="nav">
+            <a href="#home" class="nav-item">Home</a>
+            <a href="#story" class="nav-item">Story</a>
+            <a href="#ingredients" class="nav-item">Ingredients</a>
+            <a href="#taste" class="nav-item">Taste</a>
+            <a href="#eco" class="nav-item">Eco</a>
+        </nav>
+        <button class="contact-btn">Contact Us</button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <!-- ======== PRODUCT ======== -->
+    <main class="pp-main">
+        <div class="pp-breadcrumb">
+            <a href="../index.html">Home</a> / <a href="../index.html#products">The Boxes</a> / <span>The Consequences</span>
+        </div>
+
+        <div class="pp-grid">
+            <!-- Gallery -->
+            <div class="pp-gallery anim-item">
+                <span class="pp-chapter">Chapter II</span>
+                <img id="pp-hero" src="../theConsequences_hero.png" alt="The Consequences — Pandorah Box pre-workout">
+                <div class="pp-gallery-thumbs">
+                    <img class="active" src="../theConsequences_hero.png" alt="The Consequences front view">
+                    <img src="../theConsequences_thumbnail.png" alt="The Consequences label view">
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="pp-details anim-item">
+                <span class="section-label">Chapter II</span>
+                <h1 class="pp-title">The Consequences</h1>
+                <p class="pp-tagline">You opened it. Now face it.</p>
+                <p class="pp-desc">The choice is already made. The box is open. What follows is yours to earn.
+                    Maximum potency. No compromise. 30 servings of what comes next.</p>
+
+                <div class="product-meta-row">
+                    <span>30 SERVINGS</span>
+                    <span>600 G</span>
+                    <span>20 G / SERVING</span>
+                </div>
+
+                <div class="pp-price">
+                    <span class="pp-price-amount" id="pp-price">₹1,499</span>
+                    <span class="pp-price-note">Incl. all taxes · Free shipping</span>
+                </div>
+
+                <div class="pp-opt">
+                    <span class="pp-opt-label">Flavour</span>
+                    <div class="pp-chips">
+                        <button class="pp-chip active" type="button">Tamarind</button>
+                    </div>
+                </div>
+
+                <div class="pp-opt">
+                    <span class="pp-opt-label">Purchase</span>
+                    <div class="pp-purchase">
+                        <button class="pp-purchase-opt active" type="button" data-plan="once">
+                            <span class="pp-plan-name">One-time</span>
+                            <span class="pp-plan-price">₹1,499</span>
+                        </button>
+                        <button class="pp-purchase-opt" type="button" data-plan="sub">
+                            <span class="pp-plan-name">Subscribe &amp; Save <b>−10%</b></span>
+                            <span class="pp-plan-price">₹1,349 <span>· every 30 days</span></span>
+                        </button>
+                    </div>
+                    <p class="pp-plan-note" id="pp-plan-note" hidden>Delivered every 30 days. Skip, pause or cancel
+                        anytime — manage links ship with every renewal notification.</p>
+                </div>
+
+                <div class="pp-qty-wrap">
+                    <div class="pp-qty">
+                        <button type="button" id="pp-qty-dec" aria-label="Decrease quantity">−</button>
+                        <span id="pp-qty">1</span>
+                        <button type="button" id="pp-qty-inc" aria-label="Increase quantity">+</button>
+                    </div>
+                    <span class="pp-qty-label" id="pp-qty-label">Quantity · max 10</span>
+                </div>
+
+                <div class="pp-actions">
+                    <button class="pp-add" id="pp-add" type="button">Add to Cart</button>
+                    <button class="pp-buy" id="pp-buy" type="button">Buy Now</button>
+                </div>
+
+                <ul class="pp-assure">
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                        Free shipping across India
+                    </li>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                        Secure payments by Razorpay
+                    </li>
+                    <li>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                        Third-party tested
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======== CROSS-SELL ======== -->
+    <section class="content-section">
+        <div class="section-divider"></div>
+        <div class="section-inner">
+            <span class="section-label anim-item">It Started With A Choice</span>
+            <h2 class="section-heading anim-item">Where it all <em>began.</em></h2>
+            <div class="pp-cross">
+                <a class="pp-cross-card anim-item" href="choice.html">
+                    <img src="../theChoice_thumbnail.png" alt="The Choice">
+                    <span class="pp-cross-name">The Choice</span>
+                    <span class="pp-cross-price">₹799</span>
+                    <span class="pp-cross-note">Chapter I · 30 servings · 12 g per serving. The moment before.</span>
+                </a>
+                <div class="pp-cross-card anim-item" id="pp-bundle-card">
+                    <span class="section-label" style="margin-bottom:0">The Complete Box</span>
+                    <span class="pp-cross-name">Both Chapters</span>
+                    <span class="pp-cross-price">₹2,199 <s>₹2,298</s></span>
+                    <span class="pp-cross-note">Add both boxes together and the bundle discount applies automatically at checkout.</span>
+                    <button class="bundle-add" id="pp-bundle-add" type="button">Add both — save ₹99</button>
+                </div>
+            </div>
+            <a class="pp-ingredients-link anim-item" href="../index.html#ingredients">See the full formula &nearr;</a>
+        </div>
+    </section>
+
+    <!-- ======== FOOTER ======== -->
+    <footer class="site-footer">
+        <div class="footer-divider"></div>
+        <div class="footer-inner">
+            <span class="section-label">Pandorah Box</span>
+            <h2 class="footer-cta">What will you <em>choose?</em></h2>
+            <p class="footer-sub">There is always something left at the bottom.</p>
+            <p class="footer-hope">HOPE</p>
+            <div class="newsletter">
+                <input type="email" placeholder="Enter your email" aria-label="Email address">
+                <button type="button">Open The Box</button>
+            </div>
+            <div class="footer-bottom">
+                <span>HOPE UNDER THE BARBELL.</span>
+                <div class="footer-legal-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Terms</a>
+                    <a href="#">Refunds</a>
+                </div>
+                <p class="footer-credit">Designed &amp; Developed by <a href="https://github.com/UdayveerSinghSalaria" target="_blank" rel="noopener noreferrer">Udayveer Singh</a></p>
+            </div>
+            <p class="footer-copyright">&copy; 2026 PANDORAH BOX. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <!-- ======== SCRIPTS ======== -->
+    <script src="../js/catalog.js"></script>
+    <script src="../js/pricing.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/checkout.js"></script>
+    <script src="../js/product.js"></script>
+</body>
+
+</html>
