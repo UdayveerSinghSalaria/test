@@ -164,22 +164,16 @@
         // CONTENT BLOCK SWAP
         // ================================
         function swapContentBlocks(productType) {
-            // Swap ingredients
-            document.querySelectorAll('.product-ingredients').forEach(el => {
-                el.style.display = el.dataset.ingredients === productType ? 'block' : 'none';
-            });
-
-            // Swap flavors
-            document.querySelectorAll('.product-flavors').forEach(el => {
-                el.style.display = el.dataset.flavors === productType ? 'block' : 'none';
-            });
-
-            // Keep hero CTA buttons targeted at the selected hero product
+            // Keep the hero CTA actions targeted at the selected SKU
+            // (ingredients/flavour sections now live on the product pages)
             document.querySelectorAll('.hero-cta [data-add]').forEach(el => {
                 el.setAttribute('data-add', productType);
             });
             document.querySelectorAll('.hero-cta [data-buy]').forEach(el => {
                 el.setAttribute('data-buy', productType);
+            });
+            document.querySelectorAll('.hero-cta [data-view]').forEach(el => {
+                el.setAttribute('href', 'product/' + productType + '.html');
             });
         }
 

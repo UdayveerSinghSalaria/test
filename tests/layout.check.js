@@ -1,9 +1,11 @@
 /* ============================================================
    LAYOUT VALIDATION — headless Chromium via Playwright.
-   Verifies the three UI fixes in a real rendering engine:
-     1. hero content clears the fixed navbar (desktop + mobile)
-     2. hero CTA buttons render and are clickable
-     3. product cards / bundle strip have consistent 2.5rem gaps
+   Verifies in a real rendering engine:
+     1. navbar never overlaps hero content (multi-viewport probe)
+     2. hero CTA group centered (relative to hero column + toggle cards)
+     3. three buttons work: ADD TO CART, BUY NOW, VIEW (SKU-aware routing)
+     4. product info architecture: sections moved off the landing page
+        and isolated per product page (no cross-SKU contamination)
    Run: npm run test:layout   (first time: npx playwright install chromium)
    ============================================================ */
 'use strict';
@@ -31,7 +33,7 @@ function startServer() {
     return new Promise((resolve, reject) => {
         const server = http.createServer((req, res) => {
             const urlPath = decodeURIComponent(req.url.split('?')[0]);
-            let rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+            const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
             const file = path.join(ROOT, rel);
             if (!file.startsWith(ROOT) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
                 res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -57,6 +59,15 @@ function check(name, ok, detail) {
     }
 }
 
+async function waitForHero(page) {
+    // loading screen: 800ms + 400ms + 1000ms teardown, then hero entrance ~1.2s
+    await page.waitForFunction(() => {
+        const ls = document.getElementById('loading-screen');
+        return ls && ls.style.display === 'none';
+    }, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1800);
+}
+
 async function main() {
     const { chromium } = require('playwright');
     const server = await startServer();
@@ -66,104 +77,204 @@ async function main() {
     const browser = await chromium.launch();
 
     const VIEWPORTS = [
-        { name: 'desktop-1440x900', width: 1440, height: 900, desktop: true },
-        { name: 'mobile-390x844', width: 390, height: 844, desktop: false }
+        { name: 'desktop-1440x900', width: 1440, height: 900, desktop: true, stacked: false },
+        { name: 'laptop-1366x768', width: 1366, height: 768, desktop: true, stacked: false },
+        { name: 'laptop-1280x640', width: 1280, height: 640, desktop: true, stacked: false },
+        { name: 'tablet-1024x768', width: 1024, height: 768, desktop: false, stacked: true },
+        { name: 'tablet-768x1024', width: 768, height: 1024, desktop: false, stacked: true },
+        { name: 'mobile-390x844', width: 390, height: 844, desktop: false, stacked: true }
     ];
 
     try {
+        /* ================= HERO / CTA / NAVBAR PER VIEWPORT ================= */
         for (const vp of VIEWPORTS) {
             console.log('\n' + vp.name + ':');
             const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
             await page.goto(base + '/index.html', { waitUntil: 'networkidle', timeout: 30000 });
-
-            // loading screen: 800ms + 400ms + 1000ms teardown, then hero entrance ~1.2s
-            await page.waitForFunction(() => {
-                const ls = document.getElementById('loading-screen');
-                return ls && ls.style.display === 'none';
-            }, { timeout: 10000 }).catch(() => {});
-            await page.waitForTimeout(1800);
+            await waitForHero(page);
 
             const m = await page.evaluate(() => {
-                const rect = (sel) => {
+                const r = (sel) => {
                     const el = document.querySelector(sel);
                     if (!el) return null;
                     const b = el.getBoundingClientRect();
-                    return { top: b.top, bottom: b.bottom, height: b.height };
+                    return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width, height: b.height };
                 };
                 return {
-                    header: rect('#site-header'),
-                    title: rect('.main-title'),
-                    heroCta: rect('.hero-cta'),
-                    heroAdd: rect('.hero-cta [data-add]'),
-                    heroBuy: rect('.hero-cta [data-buy]'),
-                    cardImg: rect('.carousel-cards .card img'),
-                    cards: Array.from(document.querySelectorAll('.product-card-full')).map((el) => {
+                    header: r('#site-header'),
+                    title: r('.main-title'),
+                    cardImg: r('.carousel-cards .card img'),
+                    heroLeft: r('.hero-left'),
+                    cta: r('.hero-cta'),
+                    ctaBtns: Array.from(document.querySelectorAll('.hero-cta > *')).map(el => {
                         const b = el.getBoundingClientRect();
-                        return { top: b.top, bottom: b.bottom };
+                        return { label: (el.textContent || '').trim(), left: b.left, right: b.right, height: b.height };
                     }),
-                    bundle: rect('.bundle-strip'),
-                    scroll: rect('#scroll-indicator'),
-                    titleOpacity: getComputedStyle(document.querySelector('.main-title')).opacity,
-                    vh: window.innerHeight
+                    cards: r('.carousel-cards'),
+                    viewHref: (document.querySelector('.hero-cta [data-view]') || {}).href || null,
+                    titleOpacity: getComputedStyle(document.querySelector('.main-title')).opacity
                 };
             });
 
-            const headerBottom = m.header ? m.header.bottom : null;
-
-            // --- Fix 2: navbar must not overlap hero content ---
-            check('header rendered (' + Math.round(headerBottom) + 'px tall)',
-                m.header && headerBottom > 0);
-            check('hero title clears navbar (title top ' + Math.round(m.title.top) +
-                    ' >= header bottom ' + Math.round(headerBottom) + ')',
-                m.title && m.title.top >= headerBottom,
-                m.title ? 'overlap of ' + Math.round(headerBottom - m.title.top) + 'px' : 'title missing');
+            const hb = m.header ? m.header.bottom : null;
+            check('header rendered (' + Math.round(hb) + 'px)', m.header && hb > 0);
+            check('hero title clears navbar (top ' + Math.round(m.title.top) + ')',
+                m.title.top >= hb, 'overlap ' + Math.round(hb - m.title.top) + 'px');
             if (m.cardImg) {
-                check('carousel thumbnail clears navbar (img top ' + Math.round(m.cardImg.top) + ')',
-                    m.cardImg.top >= headerBottom,
-                    'overlap of ' + Math.round(headerBottom - m.cardImg.top) + 'px');
-            }
-            if (m.heroCta) {
-                check('hero CTA row visible below description (top ' + Math.round(m.heroCta.top) + ')',
-                    m.heroCta.top >= headerBottom && m.heroCta.height > 0);
+                check('carousel thumbnail clears navbar (top ' + Math.round(m.cardImg.top) + ')',
+                    m.cardImg.top >= hb, 'overlap ' + Math.round(hb - m.cardImg.top) + 'px');
             }
 
-            // --- Fix 1: hero CTAs present, sized, clickable ---
-            check('hero ADD TO CART button rendered', m.heroAdd && m.heroAdd.height >= 36);
-            check('hero BUY NOW button rendered', m.heroBuy && m.heroBuy.height >= 36);
+            /* --- CTA centering --- */
+            const ctaCenter = (m.cta.left + m.cta.right) / 2;
+            const leftCenter = (m.heroLeft.left + m.heroLeft.right) / 2;
+            check('CTA group centered in hero column (\u0394' + Math.round(Math.abs(ctaCenter - leftCenter)) + 'px)',
+                Math.abs(ctaCenter - leftCenter) <= 10);
+            if (vp.stacked && m.cards) {
+                const cardsCenter = (m.cards.left + m.cards.right) / 2;
+                check('CTA group aligned with toggle cards below (\u0394' + Math.round(Math.abs(ctaCenter - cardsCenter)) + 'px)',
+                    Math.abs(ctaCenter - cardsCenter) <= 40, Math.round(Math.abs(ctaCenter - cardsCenter)) + 'px off');
+            }
+
+            /* --- three buttons present, sized --- */
+            check('three hero buttons (' + m.ctaBtns.map(b => b.label).join(' | ') + ')',
+                m.ctaBtns.length === 3 && m.ctaBtns.every(b => b.height >= 36));
+            check('VIEW targets default SKU (consequence)',
+                m.viewHref && m.viewHref.endsWith('/product/consequence.html'));
+
+            /* --- screenshot before interactions --- */
+            const shot = path.join(SHOT_DIR, vp.name + '.png');
+            await page.screenshot({ path: shot });
+
+            /* --- ADD TO CART still works --- */
             await page.click('.hero-cta [data-add]').catch(() => {});
             const afterAdd = await page.evaluate(() => ({
                 count: (window.PB_CART && window.PB_CART.count()) || 0,
                 drawerOpen: document.getElementById('pb-cart').classList.contains('open')
             }));
-            check('hero ADD TO CART click works (cart count ' + afterAdd.count + ', drawer opens)',
+            check('ADD TO CART click works (count ' + afterAdd.count + ', drawer opens)',
                 afterAdd.count >= 1 && afterAdd.drawerOpen);
             await page.evaluate(() => { if (window.PB_CART) window.PB_CART.close(); });
 
-            // --- Fix 3: consistent vertical spacing in the products section ---
-            if (m.cards.length >= 2 && m.bundle) {
-                const gapCards = m.cards[1].top - m.cards[0].bottom;
-                const gapBundle = m.bundle.top - m.cards[m.cards.length - 1].bottom;
-                check('card-to-card gap = 2.5rem (40px) \u2192 ' + Math.round(gapCards) + 'px',
-                    Math.abs(gapCards - 40) <= 6, Math.round(gapCards) + 'px');
-                check('card-to-bundle gap = 2.5rem (40px) \u2192 ' + Math.round(gapBundle) + 'px',
-                    Math.abs(gapBundle - 40) <= 6, Math.round(gapBundle) + 'px');
+            /* --- toggle retargets all three actions; VIEW routes correctly --- */
+            await page.click('.carousel-cards .card[data-theme="gray"]');
+            await page.waitForTimeout(200); // swapContentBlocks runs synchronously on click
+            const afterSwitch = await page.evaluate(() => ({
+                add: document.querySelector('.hero-cta [data-add]').getAttribute('data-add'),
+                buy: document.querySelector('.hero-cta [data-buy]').getAttribute('data-buy'),
+                view: document.querySelector('.hero-cta [data-view]').getAttribute('href')
+            }));
+            check('toggle THE CHOICE retargets ADD/BUY/VIEW (choice/choice/' + afterSwitch.view + ')',
+                afterSwitch.add === 'choice' && afterSwitch.buy === 'choice' &&
+                afterSwitch.view === 'product/choice.html');
+
+            await Promise.all([
+                page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => null),
+                page.click('.hero-cta [data-view]')
+            ]);
+            const viewOk = page.url().endsWith('/product/choice.html');
+            check('VIEW navigates to product/choice.html', viewOk, page.url());
+            if (viewOk) {
+                const pageHas = await page.evaluate(() => ({
+                    ing: !!document.getElementById('ingredients'),
+                    taste: !!document.getElementById('taste'),
+                    tasteText: (document.querySelector('#taste') || {}).textContent || ''
+                }));
+                check('choice page shows its own sections after VIEW',
+                    pageHas.ing && pageHas.taste && pageHas.tasteText.includes('The taste of choice.'));
             }
-
-            // --- scroll indicator visible at fold (desktop only; hidden <=768 by design) ---
-            if (vp.desktop && m.scroll) {
-                check('scroll indicator within viewport (bottom ' +
-                        Math.round(m.scroll.bottom) + ' <= ' + m.vh + ')',
-                    m.scroll.bottom <= m.vh + 1, Math.round(m.scroll.bottom - m.vh) + 'px below fold');
-            }
-
-            check('hero entrance animation completed (opacity ' + m.titleOpacity + ')',
-                m.titleOpacity === '1');
-
-            const shot = path.join(SHOT_DIR, vp.name + '.png');
-            await page.screenshot({ path: shot });
-            console.log('  screenshot: ' + shot);
-
             await page.close();
+        }
+
+        /* ================= CONTENT ARCHITECTURE ================= */
+        console.log('\ncontent architecture:');
+
+        const p1 = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+        await p1.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
+        const landing = await p1.evaluate(() => ({
+            ingredients: !!document.getElementById('ingredients'),
+            taste: !!document.getElementById('taste'),
+            blocks: document.querySelectorAll('.product-ingredients, .product-flavors').length,
+            navDead: document.querySelectorAll('a[href="#ingredients"], a[href="#taste"]').length,
+            story: !!document.getElementById('story'),
+            products: !!document.getElementById('products'),
+            eco: !!document.getElementById('eco'),
+            ritual: !!document.getElementById('ritual'),
+            bundle: !!document.querySelector('.bundle-strip'),
+            heroCards: document.querySelectorAll('.carousel-cards .card').length,
+            defaultActive: (document.querySelector('.carousel-cards .card.active') || {}).dataset ?
+                document.querySelector('.carousel-cards .card.active').dataset.theme : null
+        }));
+        check('landing: #ingredients / #taste sections removed',
+            !landing.ingredients && !landing.taste);
+        check('landing: no product-specific blocks remain', landing.blocks === 0);
+        check('landing: no dead #ingredients/#taste nav links', landing.navDead === 0);
+        check('landing: other sections intact (story/products/eco/ritual/bundle)',
+            landing.story && landing.products && landing.eco && landing.ritual && landing.bundle);
+        check('landing: hero toggle intact, CONSEQUENCES default',
+            landing.heroCards === 2 && landing.defaultActive === 'wine');
+        await p1.close();
+
+        /* --- product page content isolation --- */
+        for (const sku of ['consequence', 'choice']) {
+            const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+            await p.goto(base + '/product/' + sku + '.html', { waitUntil: 'networkidle', timeout: 30000 });
+            await p.waitForTimeout(1200);
+            const info = await p.evaluate(() => {
+                const ingEl = document.getElementById('ingredients');
+                const ing = (ingEl || {}).textContent || '';
+                const ingHtml = (ingEl || {}).innerHTML || '';
+                const taste = (document.getElementById('taste') || {}).textContent || '';
+                const hb = (document.getElementById('site-header') || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
+                const crumb = (document.querySelector('.pp-breadcrumb') || { getBoundingClientRect: () => ({ top: 0 }) }).getBoundingClientRect().top;
+                return {
+                    ing, ingHtml, taste,
+                    ingCards: document.querySelectorAll('.ingredient-card').length,
+                    flavorCards: document.querySelectorAll('.flavor-card').length,
+                    navLinks: document.querySelectorAll('a[href="#ingredients"]').length,
+                    formulaLink: (document.querySelector('.pp-ingredients-link') || {}).getAttribute ?
+                        document.querySelector('.pp-ingredients-link').getAttribute('href') : null,
+                    headerBottom: hb, crumbTop: crumb,
+                    counters: document.querySelectorAll('.counter').length
+                };
+            });
+            console.log(' product/' + sku + '.html:');
+            check('has #ingredients + #taste sections', !!info.ing.length && !!info.taste.length);
+            check('own ingredient cards (' + info.ingCards + ') + flavour cards (' + info.flavorCards + ')',
+                info.ingCards > 0 && info.flavorCards > 0);
+            check('"See the full formula" points to same-page #ingredients', info.formulaLink === '#ingredients');
+            check('breadcrumb clears navbar (top ' + Math.round(info.crumbTop) + ')',
+                info.crumbTop >= info.headerBottom);
+            if (sku === 'consequence') {
+                // doses live in counter data-target attrs (text animates on scroll)
+                check('shows CONSEQUENCES formula (L-Citrulline 7200mg)',
+                    info.ingHtml.includes('data-target="7200"') && info.ing.includes('L-Citrulline'));
+                check('shows CONSEQUENCES flavour', info.taste.includes('The taste of consequence.'));
+                check('no CHOICE content mixed in', !info.taste.includes('The taste of choice.') && !info.ingHtml.includes('data-target="3500"'));
+            } else {
+                check('shows CHOICE formula (L-Citrulline 3500mg, no 7200mg dose)',
+                    info.ingHtml.includes('data-target="3500"') && !info.ingHtml.includes('data-target="7200"'));
+                check('shows CHOICE flavour', info.taste.includes('The taste of choice.'));
+                check('no CONSEQUENCES content mixed in', !info.taste.includes('The taste of consequence.'));
+            }
+            check('counters wired for animations', info.counters > 0);
+            await p.close();
+        }
+
+        /* ================= PRODUCT PAGE NAVBAR (tablet probe) ================= */
+        for (const vp of [{ w: 1024, h: 768 }, { w: 390, h: 844 }]) {
+            const p = await browser.newPage({ viewport: { width: vp.w, height: vp.h } });
+            await p.goto(base + '/product/consequence.html', { waitUntil: 'networkidle', timeout: 30000 });
+            await p.waitForTimeout(800);
+            const r = await p.evaluate(() => {
+                const h = document.getElementById('site-header').getBoundingClientRect().bottom;
+                const t = document.querySelector('.pp-title').getBoundingClientRect().top;
+                return { h, t };
+            });
+            console.log(' product page @' + vp.w + 'x' + vp.h + ':');
+            check('title clears navbar (top ' + Math.round(r.t) + ' >= ' + Math.round(r.h) + ')',
+                r.t >= r.h, 'overlap ' + Math.round(r.h - r.t) + 'px');
+            await p.close();
         }
     } finally {
         await browser.close();

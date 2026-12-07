@@ -1459,6 +1459,7 @@ a.logo {
     flex-wrap: wrap;
     gap: 1rem;
     margin-top: 0.5rem;
+    justify-content: center; /* centered under the hero, like the toggle cards */
 }
 
 .hero-cta .product-add,
