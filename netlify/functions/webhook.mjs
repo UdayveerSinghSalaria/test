@@ -1,48 +1,26 @@
 /* ============================================================
-   POST /api/webhook
+   POST /api/webhook  (Netlify Function, path: /api/webhook)
    Razorpay webhook receiver. Verifies the HMAC-SHA256
-   signature over the RAW request body with
-   RAZORPAY_WEBHOOK_SECRET, then logs the order/subscription
-   events (Razorpay Dashboard remains the source of truth).
+   signature over the RAW request bytes (req.arrayBuffer())
+   with RAZORPAY_WEBHOOK_SECRET, then logs the
+   order/subscription events (Razorpay Dashboard remains the
+   source of truth).
 
    Configure in Razorpay Dashboard → Settings → Webhooks:
      URL:    https://<your-domain>/api/webhook
      Events: payment.captured, subscription.charged,
              subscription.cancelled, refund.processed
    ============================================================ */
-'use strict';
+import razorpayLib from '../../lib/razorpay.js';
 
-const { hmacHex, safeEqual } = require('../lib/razorpay.js');
+const { hmacHex, safeEqual } = razorpayLib;
 
-/* Razorpay signs the exact raw bytes. Vercel may have already
-   parsed the JSON body, so: prefer the stream, fall back to a
-   compact re-serialization of the parsed object. */
-function getRawBody(req) {
-    if (Buffer.isBuffer(req.body)) return Promise.resolve(req.body);
-    if (typeof req.body === 'string' && req.body.length) {
-        return Promise.resolve(Buffer.from(req.body, 'utf8'));
-    }
+export const config = { path: '/api/webhook' };
 
-    const chunks = [];
-    let gotData = false;
-
-    return new Promise((resolve) => {
-        const done = () => {
-            if (gotData) return resolve(Buffer.concat(chunks));
-            if (req.body && typeof req.body === 'object') {
-                // Body already parsed by the platform — best-effort re-serialization
-                return resolve(Buffer.from(JSON.stringify(req.body), 'utf8'));
-            }
-            resolve(Buffer.alloc(0));
-        };
-
-        if (typeof req.on !== 'function') return done();
-
-        req.on('data', (chunk) => { gotData = true; chunks.push(chunk); });
-        req.on('end', done);
-        req.on('error', done);
-        req.on('close', done);
-        setTimeout(done, 1500); // safety net if the stream never emits
+function json(status, payload) {
+    return new Response(JSON.stringify(payload), {
+        status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' }
     });
 }
 
@@ -74,22 +52,21 @@ function summarize(event, payload) {
     }
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req) {
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST');
-        return res.status(405).json({ error: 'Method not allowed' });
+        return json(405, { error: 'Method not allowed.' });
     }
 
     try {
-        const raw = await getRawBody(req);
+        const raw = Buffer.from(await req.arrayBuffer());
         const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
         if (secret) {
-            const signature = req.headers['x-razorpay-signature'];
+            const signature = req.headers.get('x-razorpay-signature');
             const expected = hmacHex(secret, raw);
             if (!safeEqual(expected, signature)) {
                 console.error('[api/webhook] signature verification failed');
-                return res.status(401).json({ error: 'Invalid signature' });
+                return json(401, { error: 'Invalid signature' });
             }
         } else {
             console.warn('[api/webhook] RAZORPAY_WEBHOOK_SECRET not set — skipping verification');
@@ -99,7 +76,7 @@ module.exports = async (req, res) => {
         try {
             event = JSON.parse(raw.toString('utf8'));
         } catch (e) {
-            return res.status(400).json({ error: 'Invalid JSON payload' });
+            return json(400, { error: 'Invalid JSON payload' });
         }
 
         const name = event.event || 'unknown';
@@ -117,9 +94,9 @@ module.exports = async (req, res) => {
         }
 
         // Always acknowledge — Razorpay retries non-2xx responses.
-        return res.status(200).json({ received: true });
+        return json(200, { received: true });
     } catch (err) {
         console.error('[api/webhook]', err);
-        return res.status(500).json({ error: 'Webhook handler failed' });
+        return json(500, { error: 'Webhook handler failed' });
     }
-};
+}

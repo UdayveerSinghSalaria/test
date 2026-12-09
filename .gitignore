@@ -10,6 +10,9 @@ __v0_jsx-dev-runtime.ts
 .env
 .env*.local
 
+# Netlify local state
+.netlify/
+
 # Common ignores
 node_modules
 .next/

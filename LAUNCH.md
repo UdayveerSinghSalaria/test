@@ -1,6 +1,8 @@
-# 🚀 Launch Checklist — Pandorah Box Store
+# Launch Checklist — Pandorah Box Store
 
-The ecommerce build is complete and tested (`node tests/pricing.test.js`).
+The ecommerce build is complete and tested (`npm test`).
+The site is a static storefront + **Netlify Functions** API
+(`netlify/functions/*.mjs`, routed to `/api/*` by `netlify.toml`).
 Follow these steps to take it live with Razorpay (INR).
 
 ## 1. Create a Razorpay account
@@ -11,20 +13,23 @@ Follow these steps to take it live with Razorpay (INR).
    - `Key ID` → `rzp_test_xxxxxxxx`
    - `Key Secret` → shown once, save it
 
-## 2. Deploy to Vercel
+## 2. Deploy to Netlify
 
 ```bash
-npm i -g vercel        # once
-vercel                 # first deploy (link project)
-vercel --prod          # production deploy
+npx netlify-cli login      # once — opens the browser
+npx netlify-cli init       # link this repo to a new Netlify site
+npx netlify-cli deploy --build   # preview deploy
+npx netlify-cli deploy --prod --build   # production deploy
 ```
 
-Or connect the GitHub repo at https://vercel.com/new — the `vercel.json`
-in this repo provides clean URLs automatically.
+Or connect the GitHub repo at https://app.netlify.com — the
+`netlify.toml` in this repo provides the build command
+(`npm test`), the publish directory, and the functions config.
+Every push to `main` auto-deploys.
 
 ## 3. Set environment variables
 
-Vercel → Project → Settings → Environment Variables:
+Netlify → **Site configuration → Environment variables**:
 
 | Variable | Value | Required |
 |---|---|---|
@@ -33,7 +38,7 @@ Vercel → Project → Settings → Environment Variables:
 | `RAZORPAY_WEBHOOK_SECRET` | from step 4 | ✅ (for webhooks) |
 | `RAZORPAY_PLAN_ID` | optional — created automatically if empty | optional |
 
-Redeploy after adding variables (`vercel --prod`).
+Redeploy after adding variables.
 
 ## 4. Configure the webhook
 
@@ -44,8 +49,9 @@ Razorpay Dashboard → **Settings → Webhooks → Add New Webhook**:
 - **Events:** `payment.captured`, `payment.failed`,
   `subscription.charged`, `subscription.cancelled`, `refund.processed`
 
-The webhook logs every event to Vercel → Deployments → Functions → Logs.
-Razorpay Dashboard remains the source of truth for all orders.
+Function logs: Netlify → **Site configuration → Functions →
+Logs** (or `npx netlify-cli logs`). Razorpay Dashboard remains
+the source of truth for all orders.
 
 ## 5. Test end-to-end (test mode)
 
@@ -53,15 +59,15 @@ Razorpay Dashboard remains the source of truth for all orders.
 2. Open the site → add products → checkout
 3. Razorpay test card: `4111 1111 1111 1111`, any future expiry, any CVV
    - or UPI test ID: `success@razorpay`
-4. Verify: order success page, Vercel function logs, webhook delivery
+4. Verify: order success page, function logs, webhook delivery
    (Razorpay Dashboard → Webhooks → Recent Deliveries)
-5. Run the pricing suite: `npm test`
+5. Run the suite: `npm test`
 
 ## 6. Go live
 
 1. Razorpay Dashboard → Settings → API Keys → **Generate Live Keys**
-2. Swap `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in Vercel to the live values
-3. Redeploy: `vercel --prod`
+2. Swap `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in Netlify to the live values
+3. Redeploy (`npx netlify-cli deploy --prod --build`)
 4. Place a real low-value order end-to-end
 5. Refund it from the Razorpay Dashboard to confirm the loop
 
@@ -91,5 +97,8 @@ update together (the server re-prices every cart).
   subscriptions charge one recurring plan per checkout).
 - **Coupons** don't stack with Subscribe & Save (the plan amount is
   fixed at creation).
-- Local dev: `vercel dev` serves the site **and** the `/api`
-  functions with `.env` file support.
+- Local dev: `npx netlify-cli dev` serves the site **and** the `/api`
+  functions with `.env` file support (create `.env` locally; it is
+  git-ignored).
+- The build runs `npm test` on every deploy — a failing suite blocks
+  the deploy.

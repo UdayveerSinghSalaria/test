@@ -1,5 +1,7 @@
 /* ============================================================
-   API endpoint tests — mocked req/res, no network.
+   API endpoint tests — web Request/Response, no network.
+   Runs directly against the Netlify Functions 2.0 handlers
+   in netlify/functions/*.mjs.
    Run: node tests/api.test.js
    ============================================================ */
 'use strict';
@@ -7,28 +9,31 @@
 const assert = require('assert');
 const crypto = require('crypto');
 
-function mockRes() {
-    const res = {
-        statusCode: 200,
-        headers: {},
-        body: null,
-        setHeader(k, v) { this.headers[k] = v; },
-        status(code) { this.statusCode = code; return this; },
-        json(payload) { this.body = payload; return this; }
+const BASE = 'http://localhost/api';
+
+function reqOf(method, body, headers) {
+    const init = {
+        method,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {})
     };
-    return res;
+    if (method !== 'GET' && body !== undefined && body !== null) {
+        init.body = typeof body === 'string' ? body : JSON.stringify(body);
+    }
+    return new Request(BASE + '/test', init);
+}
+
+async function invoke(handler, req) {
+    const res = await handler(req);
+    const body = await res.json().catch(() => null);
+    return { statusCode: res.status, headers: res.headers, body };
 }
 
 function post(handler, body, headers) {
-    const req = { method: 'POST', body, headers: headers || {} };
-    const res = mockRes();
-    return Promise.resolve(handler(req, res)).then(() => res);
+    return invoke(handler, reqOf('POST', body, headers));
 }
 
 function get(handler) {
-    const req = { method: 'GET', headers: {} };
-    const res = mockRes();
-    return Promise.resolve(handler(req, res)).then(() => res);
+    return invoke(handler, reqOf('GET'));
 }
 
 let passed = 0;
@@ -40,9 +45,9 @@ function ok(name, fn) {
 }
 
 async function run() {
-    const checkout = require('../api/checkout.js');
-    const verify = require('../api/verify.js');
-    const webhook = require('../api/webhook.js');
+    const { default: checkout } = await import('../netlify/functions/checkout.mjs');
+    const { default: verify } = await import('../netlify/functions/verify.mjs');
+    const { default: webhook } = await import('../netlify/functions/webhook.mjs');
 
     /* ---------- checkout ---------- */
     console.log('api/checkout:');
@@ -50,7 +55,7 @@ async function run() {
     await ok('rejects non-POST', async () => {
         const res = await get(checkout);
         assert.strictEqual(res.statusCode, 405);
-        assert.strictEqual(res.headers.Allow, 'POST');
+        assert.strictEqual(res.headers.get('Allow'), 'POST');
     });
 
     await ok('rejects empty cart with 400', async () => {
@@ -158,28 +163,23 @@ async function run() {
     });
 
     await ok('rejects non-POST', async () => {
-        const req = { method: 'GET', headers: {} };
-        const res = mockRes();
-        await webhook(req, res);
+        const res = await get(webhook);
         assert.strictEqual(res.statusCode, 405);
     });
 
-    await ok('accepts signed raw-string body', async () => {
+    await ok('accepts signed raw body (signature over exact bytes)', async () => {
         const res = await post(webhook, event, { 'x-razorpay-signature': whSign(event) });
-        assert.strictEqual(res.statusCode, 200);
-        assert.deepStrictEqual(res.body, { received: true });
-    });
-
-    await ok('accepts signed parsed-object body (platform fallback)', async () => {
-        const res = await post(webhook, JSON.parse(event), {
-            'x-razorpay-signature': whSign(JSON.stringify(JSON.parse(event)))
-        });
         assert.strictEqual(res.statusCode, 200);
         assert.deepStrictEqual(res.body, { received: true });
     });
 
     await ok('rejects bad signature with 401', async () => {
         const res = await post(webhook, event, { 'x-razorpay-signature': 'bad' });
+        assert.strictEqual(res.statusCode, 401);
+    });
+
+    await ok('rejects missing signature header with 401', async () => {
+        const res = await post(webhook, event, {});
         assert.strictEqual(res.statusCode, 401);
     });
 

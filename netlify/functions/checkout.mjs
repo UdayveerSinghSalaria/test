@@ -1,27 +1,36 @@
 /* ============================================================
-   POST /api/checkout
+   POST /api/checkout  (Netlify Function, path: /api/checkout)
    Re-prices the cart server-side (never trusts the client),
    then creates either:
      - a Razorpay Order        (one-time payment), or
      - a Razorpay Subscription (Subscribe & Save)
    ============================================================ */
-'use strict';
+import pricing from '../../js/pricing.js';
+import catalog from '../../js/catalog.js';
+import razorpayLib from '../../lib/razorpay.js';
 
-const pricing = require('../js/pricing.js');
-const catalog = require('../js/catalog.js');
-const { razorpay, getPlanId } = require('../lib/razorpay.js');
+const { razorpay, getPlanId } = razorpayLib;
 
-module.exports = async (req, res) => {
+export const config = { path: '/api/checkout' };
+
+function json(status, payload, headers) {
+    return new Response(JSON.stringify(payload), {
+        status,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
+    });
+}
+
+export default async function handler(req) {
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST');
-        return res.status(405).json({ error: 'Method not allowed' });
+        return json(405, { error: 'Method not allowed.' }, { Allow: 'POST' });
     }
 
     try {
-        let body = req.body;
-        if (typeof body === 'string') {
-            try { body = JSON.parse(body); }
-            catch (e) { return res.status(400).json({ error: 'Invalid request body.' }); }
+        const text = await req.text();
+        let body = {};
+        if (text) {
+            try { body = JSON.parse(text); }
+            catch (e) { return json(400, { error: 'Invalid request body.' }); }
         }
         body = body || {};
 
@@ -31,7 +40,7 @@ module.exports = async (req, res) => {
         });
 
         if (!result.valid) {
-            return res.status(400).json({ error: result.error });
+            return json(400, { error: result.error });
         }
 
         const keyId = process.env.RAZORPAY_KEY_ID;
@@ -53,7 +62,7 @@ module.exports = async (req, res) => {
                 }
             });
 
-            return res.status(200).json({
+            return json(200, {
                 type: 'subscription',
                 subscriptionId: subscription.id,
                 amount: result.total * 100,
@@ -79,7 +88,7 @@ module.exports = async (req, res) => {
             }
         });
 
-        return res.status(200).json({
+        return json(200, {
             type: 'payment',
             orderId: order.id,
             amount: order.amount,
@@ -92,8 +101,8 @@ module.exports = async (req, res) => {
     } catch (err) {
         console.error('[api/checkout]', err.message, err.detail || '');
         if (err.code === 'not_configured') {
-            return res.status(503).json({ error: err.message });
+            return json(503, { error: err.message });
         }
-        return res.status(500).json({ error: err.message || 'Unable to start checkout.' });
+        return json(500, { error: err.message || 'Unable to start checkout.' });
     }
-};
+}

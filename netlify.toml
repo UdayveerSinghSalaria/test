@@ -1,0 +1,14 @@
+# Netlify configuration — static site + serverless API
+# Local:  npx netlify-cli dev    (serves site + /api functions)
+# Build:  npx netlify-cli build  (runs the test suite as a deploy gate)
+
+[build]
+  command = "npm test"
+  publish = "."
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
