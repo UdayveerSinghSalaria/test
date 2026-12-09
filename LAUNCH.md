@@ -33,14 +33,31 @@ Netlify → **Site configuration → Environment variables**:
 
 | Variable | Value | Required |
 |---|---|---|
+| `DATABASE_URL` | Neon pooled connection string (step 4) | ✅ |
 | `RAZORPAY_KEY_ID` | your key id | ✅ |
 | `RAZORPAY_KEY_SECRET` | your key secret | ✅ |
-| `RAZORPAY_WEBHOOK_SECRET` | from step 4 | ✅ (for webhooks) |
+| `RAZORPAY_WEBHOOK_SECRET` | from step 5 | ✅ (for webhooks) |
 | `RAZORPAY_PLAN_ID` | optional — created automatically if empty | optional |
+| `RESEND_API_KEY` | Resend API key (step 6) | optional |
 
 Redeploy after adding variables.
 
-## 4. Configure the webhook
+## 4. Create the order database (Neon)
+
+Orders are stored in Postgres so verify/webhook can mark them paid,
+send exactly one confirmation email, and (Phase 2) power the admin.
+
+1. Create a free database at https://neon.tech
+2. Copy the **pooled** connection string (`postgresql://…-pooler`)
+3. Apply the schema — either paste `db/schema.sql` into the Neon SQL
+   Editor, or run `psql "$DATABASE_URL" -f db/schema.sql`
+   (idempotent — safe to re-run)
+4. Add `DATABASE_URL` to the Netlify env vars → redeploy
+
+Without it, `/api/checkout` answers `503` and the site keeps
+working as a catalog only.
+
+## 5. Configure the webhook
 
 Razorpay Dashboard → **Settings → Webhooks → Add New Webhook**:
 
@@ -50,10 +67,21 @@ Razorpay Dashboard → **Settings → Webhooks → Add New Webhook**:
   `subscription.charged`, `subscription.cancelled`, `refund.processed`
 
 Function logs: Netlify → **Site configuration → Functions →
-Logs** (or `npx netlify-cli logs`). Razorpay Dashboard remains
-the source of truth for all orders.
+Logs** (or `npx netlify-cli logs`). The webhook is the **source of
+truth** for order state (idempotent — retries and double deliveries
+are no-ops).
 
-## 5. Test end-to-end (test mode)
+## 6. Order confirmation emails (optional, Resend)
+
+1. Create an account at https://resend.com + verify your domain
+2. Add `RESEND_API_KEY` (and optionally `EMAIL_FROM`, default
+   `Pandorah Box <orders@pandorahbox.com>`) to the Netlify env vars
+3. Redeploy — the buyer who wins the `pending → paid` transition
+   gets exactly one confirmation email; the admin can resend in Phase 2
+
+Without the key, emails are skipped silently and orders still work.
+
+## 7. Test end-to-end (test mode)
 
 1. Keep `RAZORPAY_KEY_ID` / `KEY_SECRET` as **test** keys
 2. Open the site → add products → checkout
@@ -63,7 +91,7 @@ the source of truth for all orders.
    (Razorpay Dashboard → Webhooks → Recent Deliveries)
 5. Run the suite: `npm test`
 
-## 6. Go live
+## 8. Go live
 
 1. Razorpay Dashboard → Settings → API Keys → **Generate Live Keys**
 2. Swap `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in Netlify to the live values
@@ -97,8 +125,21 @@ update together (the server re-prices every cart).
   subscriptions charge one recurring plan per checkout).
 - **Coupons** don't stack with Subscribe & Save (the plan amount is
   fixed at creation).
+- **Checkout flow:** every "checkout" button leads to
+  `checkout.html` (shipping form + live order summary) → Razorpay
+  modal → `order-success.html`. The server validates the customer,
+  re-prices the cart, and writes a `pending` order **before** the
+  Razorpay call.
+- **Order states:** `pending → paid → fulfilled → refunded`
+  (or `failed` / `cancelled`) — enforced by `lib/order-state.js`,
+  driven by `/api/verify` and `/api/webhook` with a compare-and-set,
+  so the confirmation email fires exactly once.
 - Local dev: `npx netlify-cli dev` serves the site **and** the `/api`
   functions with `.env` file support (create `.env` locally; it is
-  git-ignored).
+  git-ignored). Without `DATABASE_URL`, set `DB_DRIVER=memory` to use
+  a file-backed dev store at `.netlify/pb-dev-store.json` (gitignored,
+  delete to reset); `EMAIL_DRIVER=memory` records emails instead of
+  sending. Optional `RAZORPAY_API_BASE` points the Razorpay helper at
+  a mock for offline E2E runs.
 - The build runs `npm test` on every deploy — a failing suite blocks
   the deploy.

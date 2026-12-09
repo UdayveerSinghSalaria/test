@@ -87,6 +87,7 @@
             var subPercent = CONFIG.subscription.percent;
             var subTotal = Math.round(subLine.price * (100 - subPercent) / 100);
             subLine.lineTotal = subTotal;
+            var subShipping = shippingFor(subTotal, cat);
 
             return {
                 valid: true,
@@ -96,7 +97,8 @@
                 bundleSavings: 0,
                 couponSavings: 0,
                 subscriptionSavings: subLine.price - subTotal,
-                total: subTotal,
+                shipping: subShipping,
+                total: subTotal + subShipping,
                 couponApplied: false,
                 couponCode: null,
                 couponError: opts.coupon ? 'Coupons do not apply to Subscribe & Save.' : null
@@ -140,6 +142,8 @@
         }
 
         var total = Math.max(0, subtotal - bundleSavings - couponSavings);
+        var shipping = shippingFor(total, cat);
+        total += shipping;
 
         return {
             valid: true,
@@ -149,6 +153,7 @@
             bundleSavings: bundleSavings,
             couponSavings: couponSavings,
             subscriptionSavings: 0,
+            shipping: shipping,
             total: total,
             couponApplied: couponApplied,
             couponCode: couponCode,
@@ -160,5 +165,16 @@
         return '₹' + Number(amount).toLocaleString('en-IN');
     }
 
-    return { priceCart: priceCart, formatINR: formatINR };
+    /* Shipping for a cart after discounts: free when the discounted
+       subtotal reaches freeOver (0 threshold = always free), otherwise
+       the flat rate. Mirrored by CONFIG.shipping in js/catalog.js. */
+    function shippingFor(discountedSubtotal, cat) {
+        var cfg = (cat || getCatalog()).CONFIG.shipping || { flat: 0, freeOver: 0 };
+        var threshold = Number(cfg.freeOver) || 0;
+        var flat = Number(cfg.flat) || 0;
+        if (flat <= 0) return 0;
+        return discountedSubtotal >= threshold ? 0 : flat;
+    }
+
+    return { priceCart: priceCart, formatINR: formatINR, shippingFor: shippingFor };
 });

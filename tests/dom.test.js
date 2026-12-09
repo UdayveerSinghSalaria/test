@@ -68,8 +68,13 @@ const interceptor = requestInterceptor((request) => {
     });
 });
 
-function loadPage(relPath) {
-    const html = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+function loadPage(relPath, seedScript) {
+    let html = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    /* optional inline seed (e.g. a pre-filled cart) injected at the
+       top of <body> so it runs before any page script */
+    if (seedScript) {
+        html = html.replace(/(<body[^>]*>)/, '$1<script>' + seedScript + '</script>');
+    }
     const errors = [];
     const vc = new VirtualConsole();
     vc.on('jsdomError', (err) => {
@@ -306,6 +311,110 @@ async function run() {
     });
 
     p3.dom.window.close();
+
+    /* ================= CHECKOUT ================= */
+    console.log('checkout.html:');
+
+    const seedCart = `localStorage.setItem('pb_cart_v1', JSON.stringify({
+        lines: [{ id: 'choice', qty: 1, subscription: false }],
+        coupon: ''
+    }));`;
+
+    const p4 = await loadPage('checkout.html', seedCart);
+    const win4 = p4.dom.window;
+    const doc4 = win4.document;
+
+    ok('no uncaught page errors', () => {
+        assert.deepStrictEqual(p4.errors, []);
+    });
+
+    ok('renders the order summary from the cart', () => {
+        const lines = doc4.getElementById('co-lines').textContent;
+        assert.ok(lines.includes('The Choice'), 'line item missing: ' + lines);
+        const totals = doc4.getElementById('co-totals').textContent;
+        assert.ok(totals.includes('₹799'), 'subtotal missing: ' + totals);
+        assert.ok(totals.includes('FREE'), 'shipping row missing');
+        assert.ok(totals.includes('Total'));
+    });
+
+    ok('form visible, pay button armed, empty state hidden', () => {
+        assert.strictEqual(doc4.getElementById('co-form').hidden, false);
+        assert.strictEqual(doc4.getElementById('co-pay').hidden, false);
+        assert.strictEqual(doc4.getElementById('co-empty').hidden, true);
+        assert.ok(doc4.getElementById('co-secure').textContent.includes('Razorpay'));
+    });
+
+    ok('phone/pincode inputs strip non-digits', () => {
+        const phone = doc4.getElementById('co-phone');
+        phone.value = '98abc765x43210';
+        phone.dispatchEvent(new win4.Event('input', { bubbles: true }));
+        assert.strictEqual(phone.value, '9876543210');
+        const pin = doc4.getElementById('co-pincode');
+        pin.value = '40a0b01';
+        pin.dispatchEvent(new win4.Event('input', { bubbles: true }));
+        assert.strictEqual(pin.value, '40001');
+    });
+
+    ok('invalid submit shows field errors and never starts checkout', () => {
+        let started = 0;
+        const realStart = win4.PB_CHECKOUT.start;
+        win4.PB_CHECKOUT.start = function () { started++; };
+        try {
+            doc4.getElementById('co-email').value = 'not-an-email';
+            doc4.getElementById('co-phone').value = '12345';
+            doc4.getElementById('co-pincode').value = '00000';
+            doc4.getElementById('co-pay').click();
+            assert.strictEqual(started, 0, 'checkout must not start');
+            assert.ok(doc4.getElementById('co-form-error').hidden === false);
+            assert.ok(doc4.querySelector('.co-field.is-invalid'), 'invalid field not marked');
+            assert.ok(doc4.querySelector('.co-err[data-for="phone"]').textContent.length > 0);
+        } finally {
+            win4.PB_CHECKOUT.start = realStart;
+        }
+    });
+
+    ok('valid submit hands a clean customer to PB_CHECKOUT', () => {
+        let received = null;
+        const realStart = win4.PB_CHECKOUT.start;
+        win4.PB_CHECKOUT.start = function (customer) { received = customer; };
+        try {
+            doc4.getElementById('co-email').value = '  Arjun@Example.COM ';
+            doc4.getElementById('co-name').value = '  Arjun Sharma ';
+            doc4.getElementById('co-phone').value = '9876543210';
+            doc4.getElementById('co-address').value = '12 MG Road, Fort';
+            doc4.getElementById('co-city').value = 'Mumbai';
+            doc4.getElementById('co-state').value = 'Maharashtra';
+            doc4.getElementById('co-pincode').value = '400001';
+            doc4.getElementById('co-pay').click();
+
+            assert.ok(received, 'start() not called');
+            assert.strictEqual(received.email, 'arjun@example.com');
+            assert.strictEqual(received.name, 'Arjun Sharma');
+            assert.strictEqual(received.pincode, '400001');
+            assert.strictEqual(received.phone, '9876543210');
+            /* draft persisted for next visit */
+            const draft = JSON.parse(win4.localStorage.getItem('pb_customer_v1'));
+            assert.strictEqual(draft.email.trim(), 'Arjun@Example.COM');
+        } finally {
+            win4.PB_CHECKOUT.start = realStart;
+        }
+    });
+
+    win4.close();
+
+    /* empty cart state */
+    const p5 = await loadPage('checkout.html');
+    const doc5 = p5.dom.window.document;
+
+    ok('empty cart shows the empty state, hides form + pay', () => {
+        assert.deepStrictEqual(p5.errors, []);
+        assert.strictEqual(doc5.getElementById('co-empty').hidden, false);
+        assert.strictEqual(doc5.getElementById('co-form').hidden, true);
+        assert.strictEqual(doc5.getElementById('co-pay').hidden, true);
+        assert.ok(doc5.getElementById('co-empty').textContent.includes('empty'));
+    });
+
+    p5.dom.window.close();
 
     console.log('\n' + passed + ' passed' + (process.exitCode ? ' (with failures)' : ''));
 }

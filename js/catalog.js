@@ -73,6 +73,14 @@
             minIntervalDays: 30
         },
 
+        /* Shipping rule — single source of truth for cart display AND
+           the server-side charge. flat: 0 + freeOver: 0 = always free
+           (matches the "Free shipping across India" promise). */
+        shipping: {
+            flat: 0,
+            freeOver: 0
+        },
+
         maxQtyPerLine: 10
     };
 

@@ -1,8 +1,10 @@
 /* ============================================================
    PANDORAH BOX — CHECKOUT
-   Talks to /api/checkout (creates the Razorpay order or
-   subscription) and /api/verify (confirms the signature),
-   then hands off to Razorpay Checkout.js.
+   Entry point for every "checkout" button. Without a customer
+   it routes to checkout.html; with one it talks to
+   /api/checkout (persists the order + creates the Razorpay
+   order/subscription) and /api/verify (confirms the
+   signature), then hands off to Razorpay Checkout.js.
    ============================================================ */
 (function () {
     'use strict';
@@ -41,27 +43,62 @@
         });
     }
 
-    function start() {
+    /* start(customer)
+       - no customer  → this is a "go checkout" signal from any entry
+         point (cart drawer, Buy Now, hero CTA): navigate to the
+         checkout page, which collects shipping details and calls
+         back with them.
+       - with customer → validate, price, POST /api/checkout, open
+         Razorpay. */
+    function start(customer) {
         if (busy) return;
+
+        /* ---------- shipping details live on checkout.html ---------- */
+        if (!customer) {
+            if (/checkout\.html$/.test(location.pathname)) {
+                /* already here (e.g. drawer's Checkout button) — nudge
+                   the user to the form instead of a dead end */
+                var formEl = document.getElementById('co-form');
+                if (formEl) {
+                    formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    var first = document.getElementById('co-email');
+                    if (first && !first.value) setTimeout(function () { first.focus(); }, 400);
+                }
+                return;
+            }
+            location.href = BASE + 'checkout.html';
+            return;
+        }
+
+        var check = (window.PB_VALIDATE || {}).validateCustomer;
+        if (check) {
+            var v = check(customer);
+            if (!v.ok) {
+                bail((v.errors && v.errors[0]) || 'Check your shipping details.');
+                return;
+            }
+            customer = v.customer;
+        }
+
         var cart = window.PB_CART.get();
 
         /* Client-side pre-validation (server re-prices anyway). */
         var priced = window.PB_PRICING.priceCart(cart.lines, { coupon: cart.coupon });
         if (!priced.valid) {
-            window.PB_CART.toast(priced.error);
+            bail(priced.error);
             return;
         }
 
         /* Subscription carts must be a single product — explain up front. */
         if (priced.mode === 'subscription' && cart.lines.length > 1) {
-            window.PB_CART.toast('Subscribe & Save works on a single product per order.');
+            bail('Subscribe & Save works on a single product per order.');
             return;
         }
 
         busy = true;
         window.PB_CART.setCheckoutState(true);
 
-        post('/api/checkout', { items: cart.lines, coupon: cart.coupon })
+        post('/api/checkout', { items: cart.lines, coupon: cart.coupon, customer: customer })
             .then(function (data) {
                 return loadRazorpayScript().then(function () { return data; });
             })
@@ -69,10 +106,17 @@
                 openModal(data, priced);
             })
             .catch(function (err) {
-                busy = false;
-                window.PB_CART.setCheckoutState(false);
-                window.PB_CART.toast(err.message || 'Could not start checkout.');
+                bail(err.message || 'Could not start checkout.');
             });
+    }
+
+    /* Reset the busy flag, tell the user, and let any page-level UI
+       (checkout.html's pay button) re-arm itself. */
+    function bail(message) {
+        busy = false;
+        window.PB_CART.setCheckoutState(false);
+        if (message) window.PB_CART.toast(message);
+        document.dispatchEvent(new CustomEvent('pb:checkout-error'));
     }
 
     function openModal(data, priced) {
@@ -96,9 +140,7 @@
             },
             modal: {
                 ondismiss: function () {
-                    busy = false;
-                    window.PB_CART.setCheckoutState(false);
-                    window.PB_CART.toast('Payment cancelled — your box is still waiting.');
+                    bail('Payment cancelled — your box is still waiting.');
                 }
             }
         };
@@ -113,16 +155,12 @@
         try {
             var rzp = new window.Razorpay(options);
             rzp.on('payment.failed', function (response) {
-                busy = false;
-                window.PB_CART.setCheckoutState(false);
                 var reason = (response.error && response.error.description) || 'Payment failed.';
-                window.PB_CART.toast(reason);
+                bail(reason);
             });
             rzp.open();
         } catch (e) {
-            busy = false;
-            window.PB_CART.setCheckoutState(false);
-            window.PB_CART.toast('Could not open payment window.');
+            bail('Could not open payment window.');
         }
     }
 
@@ -156,9 +194,7 @@
             location.href = BASE + 'order-success.html?ref=' + encodeURIComponent(result.ref || '') +
                 '&amt=' + encodeURIComponent(priced.total * 100);
         }).catch(function (err) {
-            busy = false;
-            window.PB_CART.setCheckoutState(false);
-            window.PB_CART.toast(err.message || 'Verification failed.');
+            bail(err.message || 'Verification failed.');
         });
     }
 

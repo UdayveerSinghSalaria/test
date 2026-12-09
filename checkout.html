@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout — Pandorah Box</title>
+    <meta name="description" content="Complete your Pandorah Box order.">
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/ecommerce.css">
+</head>
+
+<body class="co-page">
+
+    <!-- ======== HEADER ======== -->
+    <header class="header" id="site-header">
+        <a href="index.html" class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5" />
+                <path d="M8 12H16M12 8V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span>Pandorah Box</span>
+        </a>
+        <nav class="nav">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="index.html#products" class="nav-item">The Boxes</a>
+        </nav>
+        <a href="index.html" class="contact-btn">Back to shop</a>
+    </header>
+
+    <!-- ======== CHECKOUT ======== -->
+    <main class="co-main">
+        <div class="co-grid">
+
+            <!-- Left: form -->
+            <section class="co-form-col">
+                <span class="section-label">Checkout</span>
+                <h1 class="co-title">Where hope <em>ships.</em></h1>
+                <p class="co-sub">Free shipping across India. Dispatch within 24&ndash;48 hours.</p>
+
+                <!-- Empty cart state -->
+                <div class="co-empty" id="co-empty" hidden>
+                    <p>Your box is empty — there is nothing at the bottom yet.</p>
+                    <a class="co-primary" href="index.html#products">Choose your formula</a>
+                </div>
+
+                <form id="co-form" class="co-form" novalidate autocomplete="on" hidden>
+                    <fieldset class="co-fieldset">
+                        <legend class="co-legend">Contact</legend>
+                        <label class="co-field co-full">
+                            <span>Email</span>
+                            <input type="email" name="email" id="co-email" placeholder="you@example.com"
+                                autocomplete="email" required>
+                            <em class="co-err" data-for="email"></em>
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="co-fieldset">
+                        <legend class="co-legend">Shipping address</legend>
+                        <div class="co-row">
+                            <label class="co-field">
+                                <span>Full name</span>
+                                <input type="text" name="name" id="co-name" placeholder="Arjun Sharma"
+                                    autocomplete="name" required>
+                                <em class="co-err" data-for="name"></em>
+                            </label>
+                            <label class="co-field">
+                                <span>Mobile number</span>
+                                <input type="tel" name="phone" id="co-phone" placeholder="9876543210"
+                                    autocomplete="tel" inputmode="numeric" maxlength="10" required>
+                                <em class="co-err" data-for="phone"></em>
+                            </label>
+                        </div>
+                        <label class="co-field co-full">
+                            <span>Address</span>
+                            <input type="text" name="address" id="co-address"
+                                placeholder="House no., street, area" autocomplete="street-address" required>
+                            <em class="co-err" data-for="address"></em>
+                        </label>
+                        <div class="co-row">
+                            <label class="co-field">
+                                <span>City</span>
+                                <input type="text" name="city" id="co-city" placeholder="Mumbai"
+                                    autocomplete="address-level2" required>
+                                <em class="co-err" data-for="city"></em>
+                            </label>
+                            <label class="co-field">
+                                <span>State</span>
+                                <input type="text" name="state" id="co-state" placeholder="Maharashtra"
+                                    autocomplete="address-level1" required>
+                                <em class="co-err" data-for="state"></em>
+                            </label>
+                            <label class="co-field co-pin">
+                                <span>Pincode</span>
+                                <input type="text" name="pincode" id="co-pincode" placeholder="400001"
+                                    autocomplete="postal-code" inputmode="numeric" maxlength="6" required>
+                                <em class="co-err" data-for="pincode"></em>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <p class="co-form-error" id="co-form-error" hidden></p>
+                </form>
+            </section>
+
+            <!-- Right: order summary -->
+            <aside class="co-summary-col">
+                <div class="co-summary">
+                    <div class="co-summary-head">
+                        <span class="section-label">Your box</span>
+                        <a class="co-edit" href="index.html#products">Edit cart</a>
+                    </div>
+
+                    <ul class="co-lines" id="co-lines"></ul>
+
+                    <div class="co-coupon" id="co-coupon-row" hidden>
+                        <input type="text" id="co-coupon-input" placeholder="Coupon code" aria-label="Coupon code">
+                        <button type="button" id="co-coupon-apply">Apply</button>
+                        <em class="co-coupon-msg" id="co-coupon-msg" hidden></em>
+                    </div>
+
+                    <ul class="co-totals" id="co-totals"></ul>
+
+                    <button type="button" class="co-primary co-pay" id="co-pay" hidden>
+                        Proceed to payment
+                    </button>
+
+                    <p class="co-secure" id="co-secure" hidden>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <rect x="4" y="10" width="16" height="10" rx="2" />
+                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                        </svg>
+                        Payments secured by Razorpay &middot; UPI, cards, netbanking
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ======== FOOTER ======== -->
+    <footer class="site-footer">
+        <div class="footer-divider"></div>
+        <div class="footer-inner">
+            <span class="section-label">Pandorah Box</span>
+            <h2 class="footer-cta">What will you <em>choose?</em></h2>
+            <p class="footer-sub">There is always something left at the bottom.</p>
+            <p class="footer-hope">HOPE</p>
+            <div class="footer-bottom">
+                <span>HOPE UNDER THE BARBELL.</span>
+                <div class="footer-legal-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Terms</a>
+                    <a href="#">Refunds</a>
+                </div>
+                <p class="footer-credit">Designed & Developed by <a href="https://github.com/UdayveerSinghSalaria" target="_blank" rel="noopener noreferrer">Udayveer Singh</a></p>
+            </div>
+            <p class="footer-copyright">&copy; 2026 PANDORAH BOX. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <!-- ======== SCRIPTS ======== -->
+    <script src="js/catalog.js"></script>
+    <script src="lib/validate-customer.js"></script>
+    <script src="js/pricing.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/checkout.js"></script>
+    <script src="js/checkout-page.js"></script>
+</body>
+
+</html>
